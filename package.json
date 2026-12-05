@@ -1,0 +1,27 @@
+{
+  "name": "PracticeHelperBot",
+  "version": "1.0.0",
+  "description": "Mineflayer bot for Practice PvP server with NVIDIA AI brain",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "mineflayer": "^4.20.0",
+    "mineflayer-pathfinder": "^2.4.5",
+    "vec3": "^0.1.10",
+    "dotenv": "^16.4.5",
+    "axios": "^1.7.7"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mineflayer",
+    "practice",
+    "pvp",
+    "ai"
+  ],
+  "author": "HidayatXDark",
+  "license": "MIT"
+}

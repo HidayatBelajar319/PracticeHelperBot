@@ -1,0 +1,17 @@
+name: PracticeHelperPlugin
+version: 1.0.0
+main: com.practicehelper.PracticeHelperPlugin
+api-version: '1.21'
+description: Command bridge between PracticeHelper (Mineflayer bot) and the Practice PvP server
+author: HidayatXDark
+
+commands:
+  practicebot:
+    description: Forward commands to the PracticeHelper bot
+    usage: /practicebot <args>
+    permission: practicehelper.use
+
+permissions:
+  practicehelper.use:
+    description: Allows sending /practicebot commands
+    default: op

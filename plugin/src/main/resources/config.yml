@@ -1,0 +1,5 @@
+# Name of the Mineflayer bot account
+bot-name: "PracticeHelper"
+
+# Must match PLUGIN_TOKEN in the bot's .env. Leave empty to reject all bridge messages.
+bridge-token: ""
