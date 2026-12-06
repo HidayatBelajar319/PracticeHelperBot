@@ -48,7 +48,7 @@ PLUGIN_TOKEN=            # secret shared with the Paper plugin (any random strin
 # MC_HOST=india3.freegamehost.xyz
 # MC_PORT=25825
 # MC_USERNAME=PracticeHelper
-# MC_VERSION=1.21.4
+# MC_VERSION=1.21.1
 ```
 
 Run:

@@ -24,7 +24,7 @@ const CFG = {
   host: process.env.MC_HOST || 'india3.freegamehost.xyz',
   port: parseInt(process.env.MC_PORT || '25825', 10),
   username: process.env.MC_USERNAME || 'PracticeHelper',
-  version: process.env.MC_VERSION || '1.21.4',
+  version: process.env.MC_VERSION || '1.21.1',
   owner: process.env.OWNER_USERNAME || 'HidayatXDark',
   pluginToken: process.env.PLUGIN_TOKEN || ''
 };
@@ -95,13 +95,20 @@ function connect() {
     attempts = 0;
     state.connectedAt = Date.now();
 
-    // Paper kicks bots that send move packets immediately after spawn.
+    // Paper kicks bots with "invalid_player_movement" when the physics loop
+    // sends move packets before chunks are loaded client-side — the bot would
+    // fall through unloaded terrain and its first position packet looks
+    // illegal. Freeze physics until chunks load (max 10s), then start.
     bot.physicsEnabled = false;
-    setTimeout(() => {
+    const start = () => {
+      if (!bot || !bot.entity) return;
       bot.physicsEnabled = true;
       setupBridge();
       bot.chat('PracticeHelper bot is online!');
-    }, 2000);
+    };
+    const chunks = bot.waitForChunksToLoad ? bot.waitForChunksToLoad() : Promise.resolve();
+    Promise.race([chunks, new Promise(r => setTimeout(r, 10000))])
+      .then(() => setTimeout(start, 1000));
 
     if (pathfinder) {
       const { Movements } = pathfinder;
