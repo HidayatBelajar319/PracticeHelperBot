@@ -215,4 +215,24 @@ function readable(reason) {
 process.on('SIGTERM', () => { console.log('[bot] SIGTERM — quitting'); bot?.quit(); process.exit(0); });
 process.on('SIGINT', () => { console.log('[bot] SIGINT — quitting'); bot?.quit(); process.exit(0); });
 
+// Desktop app bridge: watch desktop/command.txt — the local config app writes
+// commands there (one per write) and the bot runs them as if the owner typed
+// them in chat. Security: localhost-only channel, still owner-gated.
+const fs = require('fs');
+const path = require('path');
+const CMD_FILE = path.join(__dirname, 'desktop', 'command.txt');
+let lastCmd = '';
+try { if (fs.existsSync(CMD_FILE)) lastCmd = fs.readFileSync(CMD_FILE, 'utf8'); } catch (e) { /* ignore */ }
+
+fs.watchFile(CMD_FILE, { interval: 500 }, () => {
+  let text = '';
+  try { text = fs.readFileSync(CMD_FILE, 'utf8').trim(); } catch (e) { return; }
+  if (!text || text === lastCmd) return;
+  lastCmd = text;
+  console.log('[desktop-cmd] ' + text);
+  if (!bot) { console.log('[desktop-cmd] bot not connected — ignored'); return; }
+  const args = text.replace(/^\/practicebot\s*/i, '').trim().split(/\s+/).filter(Boolean);
+  registry.dispatch(bot, args, CFG.owner);
+});
+
 connect();

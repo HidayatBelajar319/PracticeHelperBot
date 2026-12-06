@@ -2,6 +2,10 @@
 node_modules
 *.log
 
+# Desktop runtime marker
+desktop/.running
+desktop/command.txt
+
 # Gradle build artifacts (plugin)
 plugin/.gradle/
 plugin/build/

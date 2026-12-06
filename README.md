@@ -32,6 +32,24 @@ plugin/               Companion Paper plugin (PracticeHelperPlugin) + build inst
 package.json          Dependencies + `npm start`, engines: node >= 18
 ```
 
+## Desktop config app (localhost)
+
+A built-in control panel for configuring the AI/bot without touching files:
+
+```
+Start.bat    → terminal visible, panel opens at http://127.0.0.1:7788
+Start.vbs    → double-click, no terminal window (GUI only)
+```
+
+Features:
+- **Status** — bot running / server reachable / NVIDIA key set / plugin token set (live)
+- **Start / Stop the bot process** from the panel
+- **Send commands as the owner** — `help`, `status`, `stop`, `allow.interact`, or anything else
+- **Edit config** — owner name, bot username, server host/port, MC version, NVIDIA key, plugin token (written to `.env`; secrets never displayed, only replaced)
+
+Runs on `127.0.0.1` only — nothing is exposed to the network. Port can be
+changed with a `DESKTOP_PORT` env var.
+
 ## Setup (local)
 
 ```bash
