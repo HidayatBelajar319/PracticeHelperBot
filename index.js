@@ -41,8 +41,33 @@ if (!process.env.NVIDIA_API_KEY) {
   console.warn('[boot] NVIDIA_API_KEY empty — /practicebot ai will log a warning and skip');
 }
 
+let lastDisconnectReason = '';
+
+// FGH-style "sleeping" servers look offline until a join attempt wakes them,
+// then boot for ~1 minute before accepting players. When we see that signal —
+// or a plain connection failure — retry every 10s so the bot joins the moment
+// the server is up. Real kicks (ban, whitelist, ...) keep the backoff.
+const WAKE_PATTERNS = [
+  'start command issued', 'please wait', 'server is starting', 'still starting',
+  'connection refused', 'econnrefused', 'enotfound', 'econnaborted', 'econnreset',
+  'etimedout', 'timeout', 'socket hang up'
+];
+
+function isWakeSignal(reason) {
+  const text = String(reason || '').toLowerCase();
+  return WAKE_PATTERNS.some(p => text.includes(p));
+}
+
 function scheduleReconnect(reason) {
   if (reconnectTimer) return;
+  if (isWakeSignal(reason)) {
+    console.log(`[bot] ${reason} — server offline/waking, retrying in 10s`);
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connect();
+    }, 10000);
+    return;
+  }
   const delay = Math.min(60000, 5000 * Math.pow(2, attempts++)); // 5s → 10 → 20 → 40 → 60s cap
   console.log(`[bot] ${reason} — reconnecting in ${delay / 1000}s (attempt ${attempts})`);
   reconnectTimer = setTimeout(() => {
@@ -148,9 +173,19 @@ function connect() {
   }
 
   // ---- Lifecycle --------------------------------------------------------
-  bot.on('kicked', reason => console.log('[bot] kicked:', readable(reason)));
-  bot.on('error', err => console.error('[bot] error:', err.message));
-  bot.on('end', () => { bot = null; scheduleReconnect('disconnected'); });
+  bot.on('kicked', reason => {
+    lastDisconnectReason = readable(reason);
+    console.log('[bot] kicked:', lastDisconnectReason);
+  });
+  bot.on('error', err => {
+    lastDisconnectReason = err.message;
+    console.error('[bot] error:', err.message);
+  });
+  bot.on('end', () => {
+    bot = null;
+    scheduleReconnect(lastDisconnectReason || 'disconnected');
+    lastDisconnectReason = '';
+  });
 
   return bot;
 }
@@ -162,6 +197,9 @@ function fmtPos(b) {
 
 function readable(reason) {
   try {
+    if (typeof reason === 'object' && reason !== null) {
+      return reason.text || reason.translate || JSON.stringify(reason);
+    }
     const j = JSON.parse(reason);
     return j.text || j.translate || JSON.stringify(j);
   } catch (e) { return String(reason); }

@@ -72,6 +72,22 @@ If `NVIDIA_API_KEY` is empty the bot still runs all basic commands and logs a wa
 
 > Do **not** commit `.env` — it is already in `.gitignore`. Set secrets in the panel.
 
+### Troubleshooting: `ENOSPC: no space left on device` during install
+
+`minecraft-data` (a Mineflayer dependency) is ~400 MB because it bundles data for
+every Minecraft version. This repo installs a **postinstall prune**
+(`scripts/prune-mcdata.js`) that deletes everything except the pinned version
+(1.21.4) — final footprint ~30 MB.
+
+If the install still ran out of disk **during** extraction (the prune only runs
+after), clean the container once, then reinstall:
+
+1. In the panel file manager, delete the `node_modules` folder.
+2. In the panel console, run: `npm cache clean --force`
+   (or delete the `.npm` folder in the container home).
+3. Start the server again — the panel reruns `npm install`, which now ends
+   with the prune and needs far less space.
+
 ## Install the Paper plugin (server side)
 
 Full instructions in [`plugin/BUILD.md`](plugin/BUILD.md). Short version:
