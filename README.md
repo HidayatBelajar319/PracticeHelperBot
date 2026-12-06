@@ -32,23 +32,38 @@ plugin/               Companion Paper plugin (PracticeHelperPlugin) + build inst
 package.json          Dependencies + `npm start`, engines: node >= 18
 ```
 
-## Desktop config app (localhost)
+## CLI management tool (replaces desktop app)
 
-A built-in control panel for configuring the AI/bot without touching files:
+A lightweight command-line interface for managing the bot without a web server:
 
 ```
-Start.bat    → terminal visible, panel opens at http://127.0.0.1:7788
-Start.vbs    → double-click, no terminal window (GUI only)
+npm run cli start          # Start the bot in background
+npm run cli stop           # Stop the bot
+npm run cli restart        # Restart the bot
+npm run cli status         # Show status and config
+npm run cli config         # Show configuration
+npm run cli config set KEY VALUE   # Set a config value
+npm run cli send "<cmd>"   # Send a command to the running bot
+npm run cli logs [lines]   # Show recent logs
+npm run cli help           # Show all commands
+```
+
+Or use the Windows scripts directly:
+```
+Start.bat    → start bot in terminal window (shows logs)
+Stop.bat     → stop the bot
+Start.vbs    → start bot silently (no terminal)
+Stop.vbs     → stop the bot silently
 ```
 
 Features:
-- **Status** — bot running / server reachable / NVIDIA key set / plugin token set (live)
-- **Start / Stop the bot process** from the panel
-- **Send commands as the owner** — `help`, `status`, `stop`, `allow.interact`, or anything else
-- **Edit config** — owner name, bot username, server host/port, MC version, NVIDIA key, plugin token (written to `.env`; secrets never displayed, only replaced)
+- **Start/Stop/Restart** the bot process
+- **Live status** — running state, server connection, config values
+- **Send commands** as the owner (`/practicebot help`, `goto`, `allow.interact`, etc.)
+- **Config editor** — modify `.env` values (secrets masked)
+- **Log viewer** — tail the bot's output
 
-Runs on `127.0.0.1` only — nothing is exposed to the network. Port can be
-changed with a `DESKTOP_PORT` env var.
+Runs entirely on localhost — no network exposure.
 
 ## Setup (local)
 
@@ -95,7 +110,7 @@ If `NVIDIA_API_KEY` is empty the bot still runs all basic commands and logs a wa
 `minecraft-data` (a Mineflayer dependency) is ~400 MB because it bundles data for
 every Minecraft version. This repo installs a **postinstall prune**
 (`scripts/prune-mcdata.js`) that deletes everything except the pinned version
-(1.21.4) — final footprint ~30 MB.
+(1.21.1) — final footprint ~30 MB.
 
 If the install still ran out of disk **during** extraction (the prune only runs
 after), clean the container once, then reinstall:
